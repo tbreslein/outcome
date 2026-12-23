@@ -27,6 +27,9 @@ steps:
       umask 077
       printf '%s\n' "$GITHUB_DEPLOY_KEY" | tr -d '\r' > "$tmp/deploy_key"
       printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$tmp/known_hosts"
+      # nixery containers run as root without a passwd entry; ssh needs one
+      id -un >/dev/null 2>&1 ||
+        echo "root:x:$(id -u):$(id -g):root:${HOME:-/tmp}:/bin/sh" >> /etc/passwd
       export GIT_SSH_COMMAND="ssh -i $tmp/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=$tmp/known_hosts -o StrictHostKeyChecking=yes"
       if [ -f /etc/ssl/certs/ca-bundle.crt ]; then
         export GIT_SSL_CAINFO=/etc/ssl/certs/ca-bundle.crt
